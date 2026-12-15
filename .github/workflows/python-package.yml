@@ -74,3 +74,24 @@ jobs:
         with:
           name: dist
           path: dist/
+
+  publish:
+    # Every push to master uploads the version of the package to PyPI; skip-existing makes it a no-op when the
+    # version was not bumped.
+    # Trusted publishing: no stored secret, PyPI trusts this workflow (project settings > Publishing on PyPI:
+    # owner adimajo, repository glmdisc_python, workflow python-package.yml, environment pypi)
+    needs: [lint, test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
